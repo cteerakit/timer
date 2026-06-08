@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — Floating Timer</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --bg: #ffffff;
+        --accent: #1f2937;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #f3f4f6;
+          --muted: #9ca3af;
+          --border: #374151;
+          --bg: #111827;
+          --accent: #e5e7eb;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 20px 64px;
+      }
+
+      h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.25rem;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+      }
+
+      h2 {
+        font-size: 1.15rem;
+        margin: 2rem 0 0.75rem;
+      }
+
+      p,
+      li {
+        font-size: 1rem;
+      }
+
+      ul {
+        padding-left: 1.25rem;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        margin: 1rem 0;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 0.6rem 0.75rem;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: color-mix(in srgb, var(--border) 35%, transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy Policy</h1>
+      <p class="meta"><strong>Floating Timer</strong> Chrome Extension<br />Last updated: June 8, 2026</p>
+
+      <p>
+        This Privacy Policy describes how the <strong>Floating Timer</strong> browser extension
+        (“Extension,” “we,” “us”) handles information when you install and use it. The Extension
+        is published on the Chrome Web Store and is designed to show a floating countdown timer on
+        web pages you choose.
+      </p>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>We do <strong>not</strong> sell your personal information.</li>
+        <li>We do <strong>not</strong> use analytics, advertising, or tracking services.</li>
+        <li>We do <strong>not</strong> operate our own servers to collect Extension data.</li>
+        <li>
+          Timer settings and state are stored locally in your browser using Chrome’s extension
+          storage APIs.
+        </li>
+      </ul>
+
+      <h2>Information We Collect</h2>
+      <p>
+        The Extension does <strong>not</strong> collect personally identifiable information such as
+        your name, email address, phone number, or payment information.
+      </p>
+      <p>
+        The Extension stores the following <strong>non-personal, functional data</strong> on your
+        device to provide its features:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Storage area</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Default timer duration</td>
+            <td><code>chrome.storage.sync</code></td>
+            <td>Remember your preferred countdown length across signed-in Chrome profiles/devices</td>
+          </tr>
+          <tr>
+            <td>Floating panel position (x/y coordinates)</td>
+            <td><code>chrome.storage.local</code></td>
+            <td>Restore where you placed the timer on screen</td>
+          </tr>
+          <tr>
+            <td>Per-tab timer state (remaining time, running/paused/idle, visibility)</td>
+            <td><code>chrome.storage.session</code></td>
+            <td>Keep timer progress while you browse; cleared when the browser session ends</td>
+          </tr>
+          <tr>
+            <td>Shortcut setup reminder flag</td>
+            <td><code>chrome.storage.local</code></td>
+            <td>Indicate if no keyboard shortcut is assigned after install</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        This data is used only to operate the Extension. We do not receive copies of this data on
+        our own servers.
+      </p>
+
+      <h2>Information We Do Not Collect</h2>
+      <ul>
+        <li>Browsing history or a list of websites you visit</li>
+        <li>Page content, passwords, or form data</li>
+        <li>Keystrokes outside the timer duration field</li>
+        <li>Location data</li>
+        <li>Contacts, files, or media</li>
+        <li>Financial or health information</li>
+      </ul>
+
+      <h2>How the Extension Accesses Your Browser</h2>
+      <p>The Extension requests the following Chrome permissions solely to provide timer functionality:</p>
+      <ul>
+        <li>
+          <strong>storage</strong> — save timer preferences and state as described above.
+        </li>
+        <li>
+          <strong>activeTab</strong> — when you use the keyboard shortcut or extension popup, access
+          the current tab only long enough to show or hide the timer.
+        </li>
+        <li>
+          <strong>scripting</strong> — inject the timer UI into the active tab when you invoke the
+          Extension (not on every page load automatically).
+        </li>
+        <li>
+          <strong>webNavigation</strong> — detect frames on Google Docs/Slides so the timer can appear
+          correctly during presentations. This is not used to build a browsing history.
+        </li>
+      </ul>
+
+      <h2>Network Activity</h2>
+      <p>
+        The Extension does not send your timer data to us or to third-party analytics providers. The
+        Extension does not include remote code.
+      </p>
+      <p>
+        If you use <code>chrome.storage.sync</code>, Google Chrome may synchronize your default timer
+        duration across devices signed into the same Google account. That synchronization is handled
+        by Google’s Chrome sync infrastructure, not by our servers. See
+        <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google’s Privacy Policy</a>
+        for details on how Google processes synced data.
+      </p>
+      <p>
+        Opening Chrome’s extension shortcuts page (<code>chrome://extensions/shortcuts</code>) from
+        the Extension popup is a local browser action and does not transmit data to us.
+      </p>
+
+      <h2>Data Sharing and Sale</h2>
+      <p>
+        We do not sell, rent, or trade user data. We do not share Extension data with third parties
+        for advertising or marketing.
+      </p>
+
+      <h2>Data Retention and Deletion</h2>
+      <ul>
+        <li>
+          <strong>Session data</strong> (per-tab timer state) is stored in
+          <code>chrome.storage.session</code> and is cleared when the browser session ends.
+        </li>
+        <li>
+          <strong>Local and sync data</strong> remain until you remove the Extension, clear extension
+          data in Chrome, or reset/sync settings in your browser.
+        </li>
+      </ul>
+      <p>
+        To delete stored data: open <code>chrome://extensions</code>, find Floating Timer, and remove
+        the Extension or clear its site/extension data using Chrome’s controls.
+      </p>
+
+      <h2>Children’s Privacy</h2>
+      <p>
+        The Extension is not directed at children under 13, and we do not knowingly collect personal
+        information from children.
+      </p>
+
+      <h2>Security</h2>
+      <p>
+        Data stays within your browser’s extension storage. No security measure is perfect, but we
+        limit data collection to what is necessary for the timer to function.
+      </p>
+
+      <h2>International Users</h2>
+      <p>
+        The Extension stores data locally on your device. If Chrome sync is enabled, Google may
+        process synced settings according to its own policies and infrastructure.
+      </p>
+
+      <h2>Changes to This Policy</h2>
+      <p>
+        We may update this Privacy Policy from time to time. The “Last updated” date at the top will
+        reflect the latest version. Continued use of the Extension after changes constitutes acceptance
+        of the updated policy.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        If you have questions about this Privacy Policy or the Extension, please open an issue on the
+        project’s GitHub repository or contact the developer through the Chrome Web Store listing
+        support link.
+      </p>
+
+      <h2>Chrome Web Store Disclosure</h2>
+      <p>
+        For Chrome Web Store purposes: Floating Timer’s single purpose is to provide a floating
+        countdown timer. The Extension uses on-device storage only for timer settings and state, does
+        not collect personal information for transmission to the developer, and does not use the data
+        for unrelated purposes.
+      </p>
+    </main>
+  </body>
+</html>

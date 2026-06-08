@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Floating Timer</title>
+  </head>
+  <body>
+    <main>
+      <h1>Floating Timer</h1>
+      <p class="hint">Press the shortcut on any webpage to show or hide the timer.</p>
+
+      <div class="shortcut-row">
+        <span class="label">Shortcut</span>
+        <kbd id="shortcut-display">…</kbd>
+      </div>
+
+      <p id="shortcut-warning" class="warning" hidden>No shortcut assigned yet.</p>
+
+      <div class="actions">
+        <button type="button" id="btn-toggle">Show timer</button>
+        <button type="button" id="btn-shortcuts" class="secondary">Change shortcut</button>
+      </div>
+    </main>
+    <script type="module" src="./popup/main.ts"></script>
+  </body>
+</html>

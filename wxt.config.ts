@@ -1,0 +1,35 @@
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'wxt';
+
+export default defineConfig({
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
+  manifest: {
+    name: 'Floating Timer',
+    description: 'Toggle a floating countdown timer with a keyboard shortcut.',
+    permissions: ['storage', 'scripting', 'activeTab', 'webNavigation'],
+    action: {
+      default_icon: {
+        16: 'icon-16.png',
+        32: 'icon-32.png',
+        48: 'icon-48.png',
+      },
+    },
+    commands: {
+      'toggle-timer': {
+        suggested_key: {
+          default: 'Ctrl+Shift+Period',
+          mac: 'Ctrl+Shift+Period',
+        },
+        description: 'Show or hide the floating timer',
+      },
+    },
+    web_accessible_resources: [
+      {
+        resources: ['overlay.html', 'assets/*', 'chunks/*'],
+        matches: ['<all_urls>'],
+      },
+    ],
+  },
+});

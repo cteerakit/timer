@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  @apply overflow-hidden bg-transparent font-sans;
+}
+
+.timer-panel {
+  @apply w-[300px] rounded-b-[10px] bg-gray-900/95 px-[18px] pt-4 pb-[18px] text-gray-100 shadow-lg shadow-gray-950/35;
+}
+
+.timer-panel.finished {
+  animation: flash 0.6s ease 2;
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    background-color: color-mix(in oklab, var(--color-gray-900) 95%, transparent);
+  }
+  50% {
+    background-color: color-mix(in oklab, var(--color-red-800) 95%, transparent);
+  }
+}
+
+.display {
+  @apply mb-3.5 block h-[72px] w-full rounded-lg border-2 border-transparent bg-transparent px-2.5 text-center font-sans text-[40px] font-semibold tracking-wide text-gray-100 transition-[font-size,border-color] duration-150 ease-out;
+  cursor: default;
+}
+
+.display.editable {
+  @apply cursor-text;
+}
+
+.display.editable:hover {
+  @apply border-gray-600;
+}
+
+.display.editable:focus {
+  @apply border-gray-400 bg-white/5 outline-none;
+}
+
+.display:read-only {
+  @apply cursor-default border-transparent bg-transparent;
+}
+
+.timer-panel.running .display {
+  @apply text-[56px];
+}
+
+.controls {
+  @apply flex gap-2.5;
+}
+
+.controls button {
+  @apply flex flex-1 cursor-pointer items-center justify-center rounded-md border-none p-3.5 transition-colors duration-150;
+}
+
+.controls button svg {
+  @apply block h-[26px] w-[26px];
+}
+
+.controls button:disabled {
+  @apply cursor-not-allowed opacity-40;
+}
+
+#btn-toggle {
+  @apply bg-gray-600 text-white;
+}
+
+#btn-toggle:hover:not(:disabled) {
+  @apply bg-gray-500;
+}
+
+#btn-toggle .icon-pause {
+  @apply hidden;
+}
+
+.timer-panel.running #btn-toggle {
+  @apply bg-gray-700;
+}
+
+.timer-panel.running #btn-toggle:hover:not(:disabled) {
+  @apply bg-gray-600;
+}
+
+.timer-panel.running #btn-toggle .icon-play {
+  @apply hidden;
+}
+
+.timer-panel.running #btn-toggle .icon-pause {
+  @apply block;
+}
+
+#btn-reset {
+  @apply bg-gray-800 text-gray-300;
+}
+
+#btn-reset:hover:not(:disabled) {
+  @apply bg-gray-700;
+}

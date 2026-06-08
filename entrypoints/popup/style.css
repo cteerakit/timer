@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  @apply w-[280px] bg-gray-100 font-sans text-gray-900;
+}
+
+main {
+  @apply p-4;
+}
+
+h1 {
+  @apply mb-1 text-base font-semibold;
+}
+
+.hint {
+  @apply mb-4 text-[13px] leading-snug text-gray-500;
+}
+
+.shortcut-row {
+  @apply mb-3 flex items-center justify-between gap-3;
+}
+
+.label {
+  @apply text-[13px] font-medium text-gray-600;
+}
+
+kbd {
+  @apply rounded-md border border-gray-300 bg-white px-2.5 py-1 text-[13px] font-medium text-gray-800;
+}
+
+.warning {
+  @apply mb-3 text-[12px] text-amber-700;
+}
+
+.actions {
+  @apply flex flex-col gap-2;
+}
+
+button {
+  @apply w-full cursor-pointer rounded-md border-none bg-gray-800 px-3 py-2 text-sm font-medium text-white transition-colors;
+}
+
+button:hover:not(:disabled) {
+  @apply bg-gray-700;
+}
+
+button:disabled {
+  @apply cursor-not-allowed bg-gray-400;
+}
+
+button.secondary {
+  @apply border border-gray-300 bg-white text-gray-800;
+}
+
+button.secondary:hover:not(:disabled) {
+  @apply bg-gray-50;
+}

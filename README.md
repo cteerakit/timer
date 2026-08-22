@@ -4,7 +4,7 @@
 
 A Chrome extension that shows a draggable floating countdown timer on any webpage.
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/angpccjhighfakgelcnnhpffjogceppc)**
+**<a href="https://chromewebstore.google.com/detail/angpccjhighfakgelcnnhpffjogceppc" target="_blank" rel="noopener noreferrer">Install from the Chrome Web Store</a>**
 
 Built with [WXT](https://wxt.dev).
 
@@ -38,6 +38,8 @@ npm run zip
 - **Drag:** Grab the handle at the top of the panel to reposition it
 - **Google Slides:** The timer stays on top during slideshow presentation
 
+
+
 ## Project structure
 
 ```
@@ -50,6 +52,8 @@ utils/                # Shared timer logic, storage client, constants
 wxt.config.ts         # Manifest permissions, commands, action
 ```
 
+
+
 ## Known limitations
 
 - The shortcut works only when Chrome is focused
@@ -60,4 +64,3 @@ wxt.config.ts         # Manifest permissions, commands, action
 ## License
 
 [MIT](LICENSE)
-

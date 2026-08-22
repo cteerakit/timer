@@ -1,6 +1,10 @@
 # Floating Timer
 
-A Chrome extension that shows a draggable floating countdown timer on any webpage. Press a keyboard shortcut or click the extension icon to toggle it on or off.
+![Floating Timer](docs/cover.png)
+
+A Chrome extension that shows a draggable floating countdown timer on any webpage.
+
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/angpccjhighfakgelcnnhpffjogceppc)**
 
 Built with [WXT](https://wxt.dev).
 
@@ -46,22 +50,14 @@ utils/                # Shared timer logic, storage client, constants
 wxt.config.ts         # Manifest permissions, commands, action
 ```
 
-## Privacy policy (Chrome Web Store)
-
-A privacy policy for store submission is in [`docs/privacy-policy.html`](docs/privacy-policy.html).
-
-To publish on GitHub Pages:
-
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages**.
-3. Set **Source** to **Deploy from a branch**, branch **main**, folder **/docs**.
-4. Use this URL in the Chrome Web Store listing:
-
-   `https://<your-username>.github.io/<repo-name>/privacy-policy.html`
-
 ## Known limitations
 
 - The shortcut works only when Chrome is focused
 - The timer cannot be injected on restricted pages (`chrome://`, Chrome Web Store, some PDF viewers)
 - After a full page navigation, press the shortcut again to restore the timer (state is preserved per tab)
 - Shortcut customization is done via Chrome's shortcuts UI
+
+## License
+
+[MIT](LICENSE)
+

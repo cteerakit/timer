@@ -5,6 +5,13 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss()],
   }),
+  hooks: {
+    'build:manifestGenerated': (_wxt, manifest) => {
+      if (!manifest.content_scripts?.length) {
+        delete manifest.content_scripts;
+      }
+    },
+  },
   manifest: {
     name: 'Floating Timer',
     description: 'Toggle a floating countdown timer with a keyboard shortcut.',
@@ -31,5 +38,13 @@ export default defineConfig({
         matches: ['<all_urls>'],
       },
     ],
+    browser_specific_settings: {
+      gecko: {
+        id: 'floating-timer@cteerakit.github.io',
+        data_collection_permissions: {
+          required: ['none'],
+        },
+      },
+    },
   },
 });

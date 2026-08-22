@@ -11,6 +11,25 @@
       <p class="hint">Press the shortcut on any webpage to show or hide the timer.</p>
 
       <div class="shortcut-row">
+        <span class="label">Theme</span>
+        <div class="theme-toggle" role="group" aria-label="Window theme">
+          <button type="button" id="theme-dark" class="theme-btn" aria-pressed="true">Dark</button>
+          <button type="button" id="theme-light" class="theme-btn" aria-pressed="false">Light</button>
+        </div>
+      </div>
+
+      <div class="shortcut-row">
+        <span class="label">Sound</span>
+        <select id="sound-select" aria-label="Finish sound">
+          <option value="off">Off</option>
+          <option value="chime">Chime</option>
+          <option value="bell">Bell</option>
+          <option value="beep">Beep</option>
+          <option value="soft">Soft</option>
+        </select>
+      </div>
+
+      <div class="shortcut-row">
         <span class="label">Shortcut</span>
         <kbd id="shortcut-display">…</kbd>
       </div>

@@ -6,12 +6,67 @@
   padding: 0;
 }
 
+html,
 body {
-  @apply overflow-hidden bg-transparent font-sans;
+  /* `color-scheme: none` keeps Chrome from painting an opaque white iframe canvas. */
+  color-scheme: none;
+  background: transparent;
+}
+
+html {
+  --timer-panel-bg: color-mix(in oklab, var(--color-gray-900) 95%, transparent);
+  --timer-panel-text: var(--color-gray-100);
+  --timer-display-text: var(--color-gray-100);
+  --timer-display-hover-border: var(--color-gray-600);
+  --timer-display-focus-border: var(--color-gray-400);
+  --timer-display-focus-bg: rgb(255 255 255 / 0.05);
+  --timer-toggle-bg: var(--color-gray-600);
+  --timer-toggle-hover: var(--color-gray-500);
+  --timer-toggle-running-bg: var(--color-gray-700);
+  --timer-toggle-running-hover: var(--color-gray-600);
+  --timer-reset-bg: var(--color-gray-800);
+  --timer-reset-text: var(--color-gray-300);
+  --timer-reset-hover: var(--color-gray-700);
+  --timer-flash-from: color-mix(in oklab, var(--color-gray-900) 95%, transparent);
+  --timer-flash-to: color-mix(in oklab, var(--color-red-800) 95%, transparent);
+  --timer-preset-bg: var(--color-gray-800);
+  --timer-preset-text: var(--color-gray-200);
+  --timer-preset-hover: var(--color-gray-700);
+  --timer-preset-active-bg: var(--color-gray-600);
+  --timer-preset-active-text: var(--color-white);
+}
+
+html[data-theme='light'] {
+  --timer-panel-bg: color-mix(in oklab, var(--color-white) 95%, transparent);
+  --timer-panel-text: var(--color-gray-900);
+  --timer-display-text: var(--color-gray-900);
+  --timer-display-hover-border: var(--color-gray-300);
+  --timer-display-focus-border: var(--color-gray-500);
+  --timer-display-focus-bg: rgb(0 0 0 / 0.05);
+  --timer-toggle-bg: var(--color-gray-800);
+  --timer-toggle-hover: var(--color-gray-700);
+  --timer-toggle-running-bg: var(--color-gray-900);
+  --timer-toggle-running-hover: var(--color-gray-800);
+  --timer-reset-bg: var(--color-gray-200);
+  --timer-reset-text: var(--color-gray-700);
+  --timer-reset-hover: var(--color-gray-300);
+  --timer-flash-from: color-mix(in oklab, var(--color-white) 95%, transparent);
+  --timer-flash-to: color-mix(in oklab, var(--color-red-200) 95%, transparent);
+  --timer-preset-bg: var(--color-gray-200);
+  --timer-preset-text: var(--color-gray-700);
+  --timer-preset-hover: var(--color-gray-300);
+  --timer-preset-active-bg: var(--color-gray-800);
+  --timer-preset-active-text: var(--color-white);
+}
+
+body {
+  @apply overflow-hidden font-sans;
 }
 
 .timer-panel {
-  @apply w-[300px] rounded-b-[10px] bg-gray-900/95 px-[18px] pt-4 pb-[18px] text-gray-100 shadow-lg shadow-gray-950/35;
+  @apply w-[300px] rounded-b-[10px] px-[18px] pt-4 pb-[18px];
+  background-color: var(--timer-panel-bg);
+  color: var(--timer-panel-text);
 }
 
 .timer-panel.finished {
@@ -21,15 +76,88 @@ body {
 @keyframes flash {
   0%,
   100% {
-    background-color: color-mix(in oklab, var(--color-gray-900) 95%, transparent);
+    background-color: var(--timer-flash-from);
   }
   50% {
-    background-color: color-mix(in oklab, var(--color-red-800) 95%, transparent);
+    background-color: var(--timer-flash-to);
   }
 }
 
+.presets {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 10px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.timer-panel.presets-ready .presets {
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.timer-panel.actions-collapsed .presets {
+  grid-template-rows: 0fr;
+  margin-bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.presets-inner {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  gap: 8px;
+  transform: translateY(0);
+}
+
+.timer-panel.presets-ready .presets-inner {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.timer-panel.actions-collapsed .presets-inner {
+  transform: translateY(-8px);
+}
+
+.preset-set {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+.preset-set-extend {
+  display: none;
+}
+
+.timer-panel.extend-actions .preset-set-setup {
+  display: none;
+}
+
+.timer-panel.extend-actions .preset-set-extend {
+  display: flex;
+}
+
+.presets button {
+  @apply flex-1 cursor-pointer rounded-md border-none px-2 py-1.5 text-[13px] font-medium transition-colors duration-150;
+  background-color: var(--timer-preset-bg);
+  color: var(--timer-preset-text);
+}
+
+.presets button:hover {
+  background-color: var(--timer-preset-hover);
+}
+
+.presets button[aria-pressed='true'] {
+  background-color: var(--timer-preset-active-bg);
+  color: var(--timer-preset-active-text);
+}
+
 .display {
-  @apply mb-3.5 block h-[72px] w-full rounded-lg border-2 border-transparent bg-transparent px-2.5 text-center font-sans text-[40px] font-semibold tracking-wide text-gray-100 transition-[font-size,border-color] duration-150 ease-out;
+  @apply mb-3.5 block h-[72px] w-full rounded-lg border-2 border-transparent bg-transparent px-2.5 text-center font-sans text-[40px] font-semibold tracking-wide transition-[font-size,border-color] duration-150 ease-out;
+  color: var(--timer-display-text);
   cursor: default;
 }
 
@@ -38,11 +166,13 @@ body {
 }
 
 .display.editable:hover {
-  @apply border-gray-600;
+  border-color: var(--timer-display-hover-border);
 }
 
 .display.editable:focus {
-  @apply border-gray-400 bg-white/5 outline-none;
+  @apply outline-none;
+  border-color: var(--timer-display-focus-border);
+  background-color: var(--timer-display-focus-bg);
 }
 
 .display:read-only {
@@ -54,15 +184,60 @@ body {
 }
 
 .controls {
-  @apply flex gap-2.5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.timer-panel.presets-ready .controls {
+  transition:
+    grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    gap 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.timer-panel.running .controls {
+  grid-template-columns: 1fr 0fr;
+  gap: 0;
 }
 
 .controls button {
-  @apply flex flex-1 cursor-pointer items-center justify-center rounded-md border-none p-3.5 transition-colors duration-150;
+  @apply flex w-full cursor-pointer items-center justify-center rounded-md border-none p-3.5;
+  transition:
+    background-color 150ms ease,
+    padding 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
 }
 
 .controls button svg {
   @apply block h-[26px] w-[26px];
+  transition:
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.timer-panel.running .controls button {
+  @apply p-2;
+}
+
+.timer-panel.running .controls button svg {
+  @apply h-5 w-5;
+}
+
+.reset-slot {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 1;
+}
+
+.timer-panel.presets-ready .reset-slot {
+  transition: opacity 180ms ease;
+}
+
+.timer-panel.running .reset-slot,
+.timer-panel.running #btn-reset {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .controls button:disabled {
@@ -70,11 +245,12 @@ body {
 }
 
 #btn-toggle {
-  @apply bg-gray-600 text-white;
+  background-color: var(--timer-toggle-bg);
+  color: var(--color-white);
 }
 
 #btn-toggle:hover:not(:disabled) {
-  @apply bg-gray-500;
+  background-color: var(--timer-toggle-hover);
 }
 
 #btn-toggle .icon-pause {
@@ -82,11 +258,11 @@ body {
 }
 
 .timer-panel.running #btn-toggle {
-  @apply bg-gray-700;
+  background-color: var(--timer-toggle-running-bg);
 }
 
 .timer-panel.running #btn-toggle:hover:not(:disabled) {
-  @apply bg-gray-600;
+  background-color: var(--timer-toggle-running-hover);
 }
 
 .timer-panel.running #btn-toggle .icon-play {
@@ -98,9 +274,10 @@ body {
 }
 
 #btn-reset {
-  @apply bg-gray-800 text-gray-300;
+  background-color: var(--timer-reset-bg);
+  color: var(--timer-reset-text);
 }
 
 #btn-reset:hover:not(:disabled) {
-  @apply bg-gray-700;
+  background-color: var(--timer-reset-hover);
 }

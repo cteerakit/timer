@@ -1,6 +1,6 @@
 import { DEFAULT_MINUTES } from './constants';
 
-export type TimerStatus = 'idle' | 'running' | 'paused';
+export type TimerStatus = 'idle' | 'running' | 'paused' | 'finished';
 
 export interface TimerState {
   durationMs: number;

@@ -1,9 +1,30 @@
-import { POSITION_KEY, ROOT_ID } from '@/utils/constants';
+import { POSITION_KEY, ROOT_ID, THEME_KEY, parseOverlayTheme, type OverlayTheme } from '@/utils/constants';
 import { getTabId, storageGet, storageSet } from '@/utils/storage-client';
+import { getOverlayTheme } from '@/utils/theme';
 
 let root: HTMLDivElement | null = null;
 let iframe: HTMLIFrameElement | null = null;
 let visible = false;
+let hostTheme: OverlayTheme = 'dark';
+
+const HOST_THEME = {
+  dark: {
+    shadow: 'drop-shadow(0 12px 24px rgba(0,0,0,0.45))',
+    handle: 'rgba(17,24,39,0.95)',
+    grip: '#6b7280',
+    close: '#9ca3af',
+    closeHoverBg: 'rgba(255,255,255,0.1)',
+    closeHover: '#f3f4f6',
+  },
+  light: {
+    shadow: 'drop-shadow(0 12px 24px rgba(0,0,0,0.18))',
+    handle: 'rgba(255,255,255,0.95)',
+    grip: '#9ca3af',
+    close: '#6b7280',
+    closeHoverBg: 'rgba(0,0,0,0.08)',
+    closeHover: '#111827',
+  },
+} as const;
 
 function isGoogleDocs() {
   return location.hostname === 'docs.google.com';
@@ -17,6 +38,32 @@ function shouldHandleToggle() {
     return true;
   }
   return window.self === window.top;
+}
+
+function applyHostTheme(theme: OverlayTheme) {
+  hostTheme = theme;
+  if (!root) return;
+
+  const colors = HOST_THEME[theme];
+  root.style.filter = colors.shadow;
+
+  const handle = root.querySelector('#floating-timer-drag-handle') as HTMLDivElement | null;
+  if (handle) handle.style.background = colors.handle;
+
+  const grip = root.querySelector('#floating-timer-grip') as HTMLDivElement | null;
+  if (grip) grip.style.background = colors.grip;
+
+  const closeBtn = root.querySelector('#floating-timer-close') as HTMLButtonElement | null;
+  if (closeBtn) {
+    closeBtn.style.background = 'transparent';
+    closeBtn.style.color = colors.close;
+  }
+
+  void notifyIframe({ type: 'theme-changed', theme });
+}
+
+async function loadHostTheme() {
+  applyHostTheme(await getOverlayTheme());
 }
 
 function getOverlayParent() {
@@ -46,6 +93,13 @@ async function notifyIframe(message: Record<string, unknown>) {
   iframe.contentWindow.postMessage({ ...message, tabId }, '*');
 }
 
+function onOverlayWindowMessage(event: MessageEvent) {
+  if (!iframe || event.source !== iframe.contentWindow) return;
+  if (event.data?.type !== 'overlay-height') return;
+  if (typeof event.data.height !== 'number' || event.data.height <= 0) return;
+  iframe.style.height = `${Math.ceil(event.data.height)}px`;
+}
+
 function createRoot() {
   if (root) {
     mountRoot();
@@ -55,6 +109,7 @@ function createRoot() {
     const existingHandle = root?.querySelector('#floating-timer-drag-handle');
     if (existingHandle) setupCloseButton(existingHandle as HTMLDivElement);
     mountRoot();
+    void loadHostTheme();
     return root;
   }
 
@@ -69,6 +124,7 @@ function createRoot() {
     'border:none',
     'background:transparent',
     'pointer-events:auto',
+    `filter:${HOST_THEME.dark.shadow}`,
   ].join(';');
 
   const dragHandle = document.createElement('div');
@@ -77,7 +133,7 @@ function createRoot() {
     'position:relative',
     'height:28px',
     'cursor:grab',
-    'background:rgba(31,41,55,0.9)',
+    `background:${HOST_THEME.dark.handle}`,
     'border-radius:10px 10px 0 0',
     'display:flex',
     'align-items:center',
@@ -85,7 +141,8 @@ function createRoot() {
   ].join(';');
 
   const grip = document.createElement('div');
-  grip.style.cssText = 'width:48px;height:5px;background:#6b7280;border-radius:3px;';
+  grip.id = 'floating-timer-grip';
+  grip.style.cssText = `width:48px;height:5px;background:${HOST_THEME.dark.grip};border-radius:3px;`;
   dragHandle.appendChild(grip);
   setupCloseButton(dragHandle);
 
@@ -94,22 +151,25 @@ function createRoot() {
   iframe.style.cssText = [
     'display:block',
     'width:300px',
-    'height:188px',
+    'height:224px',
     'border:none',
     'border-radius:0 0 10px 10px',
     'background:transparent',
+    'color-scheme:none',
   ].join(';');
+  iframe.setAttribute('allowtransparency', 'true');
 
   root.appendChild(dragHandle);
   root.appendChild(iframe);
   mountRoot();
 
   iframe.addEventListener('load', () => {
-    notifyIframe({ type: 'init' });
+    notifyIframe({ type: 'init', theme: hostTheme });
   });
 
   setupDrag(dragHandle);
   restorePosition();
+  void loadHostTheme();
   return root;
 }
 
@@ -175,12 +235,14 @@ function setupCloseButton(handle: HTMLDivElement) {
   `.trim();
 
   closeBtn.addEventListener('pointerenter', () => {
-    closeBtn.style.background = 'rgba(255,255,255,0.1)';
-    closeBtn.style.color = '#f3f4f6';
+    const colors = HOST_THEME[hostTheme];
+    closeBtn.style.background = colors.closeHoverBg;
+    closeBtn.style.color = colors.closeHover;
   });
   closeBtn.addEventListener('pointerleave', () => {
+    const colors = HOST_THEME[hostTheme];
     closeBtn.style.background = 'transparent';
-    closeBtn.style.color = '#9ca3af';
+    closeBtn.style.color = colors.close;
   });
   closeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
   closeBtn.addEventListener('click', (e) => {
@@ -300,6 +362,19 @@ async function toggleVisibility() {
 export default defineContentScript({
   registration: 'runtime',
   main() {
+    if (!window.__floatingTimerOverlayResizeListener) {
+      window.__floatingTimerOverlayResizeListener = true;
+      window.addEventListener('message', onOverlayWindowMessage);
+    }
+
+    if (!window.__floatingTimerThemeListener) {
+      window.__floatingTimerThemeListener = true;
+      browser.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'sync' || !changes[THEME_KEY]) return;
+        applyHostTheme(parseOverlayTheme(changes[THEME_KEY].newValue));
+      });
+    }
+
     if (!window.__floatingTimerFullscreenListener) {
       window.__floatingTimerFullscreenListener = true;
       document.addEventListener('fullscreenchange', () => {
@@ -328,5 +403,7 @@ declare global {
   interface Window {
     __floatingTimerFullscreenListener?: boolean;
     __floatingTimerMessageListener?: boolean;
+    __floatingTimerThemeListener?: boolean;
+    __floatingTimerOverlayResizeListener?: boolean;
   }
 }

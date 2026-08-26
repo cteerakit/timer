@@ -2,9 +2,13 @@
 
 ![Floating Timer](docs/cover.png)
 
-A Chrome extension that shows a draggable floating countdown timer on any webpage.
+A browser extension that shows a draggable floating countdown timer on any webpage.
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/angpccjhighfakgelcnnhpffjogceppc)**
+**Install:**
+
+- [Chrome Web Store](https://chromewebstore.google.com/detail/angpccjhighfakgelcnnhpffjogceppc)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/floating-timer/efahfoilfhkldnimmcoapgjabkdaamid)
+- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/floating-timer/)
 
 ## Development
 

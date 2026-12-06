@@ -4,16 +4,38 @@ import { parseFinishSound } from '@/utils/constants';
 import { getFinishSound, playFinishChime, setFinishSound } from '@/utils/sound';
 import { getOverlayTheme, setOverlayTheme } from '@/utils/theme';
 
-const shortcutDisplay = document.getElementById('shortcut-display') as HTMLElement;
-const shortcutWarning = document.getElementById('shortcut-warning') as HTMLParagraphElement;
-const btnToggle = document.getElementById('btn-toggle') as HTMLButtonElement;
-const btnShortcuts = document.getElementById('btn-shortcuts') as HTMLButtonElement;
-const themeDark = document.getElementById('theme-dark') as HTMLButtonElement;
-const themeLight = document.getElementById('theme-light') as HTMLButtonElement;
-const soundSelect = document.getElementById('sound-select') as HTMLSelectElement;
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-function formatShortcut(shortcut: string) {
-  return shortcut.replace(/\+/g, ' + ');
+const shortcutHint = $('shortcut-hint');
+const shortcutKeys = $('shortcut-keys');
+const shortcutWarning = $('shortcut-warning');
+const btnToggle = $<HTMLButtonElement>('btn-toggle');
+const toggleLabel = $('toggle-label');
+const iconShow = $('toggle-icon-show');
+const iconHide = $('toggle-icon-hide');
+const btnShortcuts = $<HTMLButtonElement>('btn-shortcuts');
+const btnAssign = $<HTMLButtonElement>('btn-assign');
+const themeDark = $<HTMLButtonElement>('theme-dark');
+const themeLight = $<HTMLButtonElement>('theme-light');
+const soundSelect = $<HTMLSelectElement>('sound-select');
+const btnPreview = $<HTMLButtonElement>('btn-preview');
+
+const KEY_LABELS: Record<string, string> = {
+  Period: '.',
+  Comma: ',',
+  Command: '⌘',
+  MacCtrl: '⌃',
+};
+
+function renderShortcutKeys(shortcut: string) {
+  const parts = shortcut.includes('+') ? shortcut.split('+') : [...shortcut];
+  shortcutKeys.replaceChildren(
+    ...parts.map((part) => {
+      const kbd = document.createElement('kbd');
+      kbd.textContent = KEY_LABELS[part] ?? part;
+      return kbd;
+    }),
+  );
 }
 
 async function loadShortcut() {
@@ -21,36 +43,52 @@ async function loadShortcut() {
   const toggle = commands.find((cmd) => cmd.name === 'toggle-timer');
   const shortcut = toggle?.shortcut ?? '';
 
-  shortcutDisplay.textContent = shortcut ? formatShortcut(shortcut) : 'Not assigned';
+  if (shortcut) renderShortcutKeys(shortcut);
+  shortcutHint.hidden = !shortcut;
   shortcutWarning.hidden = Boolean(shortcut);
+  btnShortcuts.textContent = shortcut ? 'Change' : 'Assign';
 }
 
-function setToggleLabel(visible: boolean | null) {
+function setToggleState(visible: boolean | null) {
+  btnToggle.disabled = visible === null;
+  iconShow.hidden = visible === true;
+  iconHide.hidden = visible !== true;
+
   if (visible === null) {
-    btnToggle.disabled = true;
-    btnToggle.textContent = 'Unavailable on this page';
+    toggleLabel.textContent = "Can't run on this page";
+    iconShow.hidden = true;
     return;
   }
 
-  btnToggle.disabled = false;
-  btnToggle.textContent = visible ? 'Hide timer' : 'Show timer';
+  toggleLabel.textContent = visible ? 'Hide timer' : 'Show timer';
 }
 
 async function loadVisibility() {
   const response = await browser.runtime.sendMessage({ type: 'get-timer-visibility' });
-  setToggleLabel(response?.visible ?? null);
+  setToggleState(response?.visible ?? null);
 }
 
 btnToggle.addEventListener('click', async () => {
   const response = await browser.runtime.sendMessage({ type: 'toggle-timer-active-tab' });
   if (response?.visible !== undefined && response.visible !== null) {
-    setToggleLabel(response.visible);
+    setToggleState(response.visible);
   }
 });
 
-btnShortcuts.addEventListener('click', () => {
-  browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
-});
+function openShortcutSettings() {
+  // Firefox exposes its own shortcut manager; Chromium browsers use the extensions page.
+  const commands = browser.commands as typeof browser.commands & {
+    openShortcutSettings?: () => Promise<void>;
+  };
+  if (typeof commands.openShortcutSettings === 'function') {
+    void commands.openShortcutSettings();
+    return;
+  }
+  void browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
+}
+
+btnShortcuts.addEventListener('click', openShortcutSettings);
+btnAssign.addEventListener('click', openShortcutSettings);
 
 function syncThemeButtons(theme: OverlayTheme) {
   themeDark.setAttribute('aria-pressed', String(theme === 'dark'));
@@ -69,12 +107,19 @@ async function chooseTheme(theme: OverlayTheme) {
 themeDark.addEventListener('click', () => chooseTheme('dark'));
 themeLight.addEventListener('click', () => chooseTheme('light'));
 
+function syncPreviewButton(sound: FinishSound) {
+  btnPreview.disabled = sound === 'off';
+}
+
 async function loadSound() {
-  soundSelect.value = await getFinishSound();
+  const sound = await getFinishSound();
+  soundSelect.value = sound;
+  syncPreviewButton(sound);
 }
 
 async function chooseSound(sound: FinishSound) {
   soundSelect.value = sound;
+  syncPreviewButton(sound);
   await setFinishSound(sound);
   await playFinishChime(sound);
 }
@@ -83,16 +128,16 @@ soundSelect.addEventListener('change', () => {
   void chooseSound(parseFinishSound(soundSelect.value));
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    loadShortcut();
-    loadVisibility();
-    loadTheme();
-    loadSound();
-  }
+btnPreview.addEventListener('click', () => {
+  void playFinishChime(parseFinishSound(soundSelect.value));
 });
 
-await loadShortcut();
-await loadVisibility();
-await loadTheme();
-await loadSound();
+async function loadAll() {
+  await Promise.all([loadShortcut(), loadVisibility(), loadTheme(), loadSound()]);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void loadAll();
+});
+
+await loadAll();

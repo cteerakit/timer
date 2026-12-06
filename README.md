@@ -1,6 +1,6 @@
 # Floating Timer
 
-![Floating Timer](docs/cover.png)
+![Floating Timer](docs/store/chrome-marquee-1400x560.png)
 
 A browser extension that shows a draggable floating countdown timer on any webpage.
 

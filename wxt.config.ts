@@ -14,7 +14,7 @@ export default defineConfig({
   },
   manifest: {
     name: 'Floating Timer',
-    description: 'Toggle a floating countdown timer with a keyboard shortcut.',
+    description: 'A draggable countdown timer that floats over any webpage. Toggle it with a keyboard shortcut.',
     permissions: ['storage', 'scripting', 'activeTab', 'webNavigation'],
     action: {
       default_icon: {

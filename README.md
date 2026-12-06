@@ -59,6 +59,10 @@ wxt.config.ts         # Manifest permissions, commands, action
 - After a full page navigation, press the shortcut again to restore the timer (state is preserved per tab)
 - Shortcut customization is done via Chrome's shortcuts UI
 
+## Privacy
+
+Floating Timer collects no personal data and sends nothing to the developer or any third party. See the [privacy policy](https://cteerakit.github.io/timer/docs/privacy-policy.html).
+
 ## License
 
 [MIT](LICENSE)
